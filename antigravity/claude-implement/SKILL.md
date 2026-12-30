@@ -1,6 +1,6 @@
 ---
 name: claude-implement
-description: "Antigravity 统筹，按用户要求委派 Codex 或 Claude Code 开发、写测试和返修。适用「用 Codex 开发」「这次用 codex gpt5.4 xhigh 开发」「用 Codex 直接编辑」「让 Codex 先提案」「这个项目以后都用 Codex 开发」「这次代码用claude opus5.6 high 写」、切换或取消项目默认分工、查询状态及已启用分工的后续开发。讨论用法、引用示例、接入 API 不触发委派。"
+description: "Antigravity 统筹，按用户要求委派 Codex 或 Claude Code 开发、写测试和返修。适用「用 Codex 开发」「用gpt-6.3 astra ultra fast来写」「这次用 codex gpt5.4 xhigh 开发」「用 Codex 直接编辑」「让 Codex 先提案」「这个项目以后都用 Codex 开发」「这次代码用claude opus5.6 high 写」、切换或取消项目默认分工、查询状态及已启用分工的后续开发。讨论用法、引用示例、接入 API 不触发委派。"
 ---
 
 # Antigravity 统筹开发
@@ -12,15 +12,15 @@ description: "Antigravity 统筹，按用户要求委派 Codex 或 Claude Code �
 - 「用 Codex 开发」「这次用codex gpt5.4 xhigh开发」「这次代码用 Claude Opus5.6 high 写」默认本对话本项目有效，不写入项目分工配置。指定任务或模块时仅覆盖该范围，结束后恢复原分工。
 - 「这个项目以后都用 Codex 开发」或「这个项目以后都用 Claude 写」用下方管理器设置项目默认。自动创建或更新根目录 AGENTS.md，其他规则原样保留。新对话按托管段选择开发者。旧版 v1 段视为 Claude，Antigravity 负责统筹。
 - 「停止委派」「恢复 Antigravity 开发」只停用当前对话。「这个项目恢复 Antigravity 开发」「取消项目默认分工」用 clear 并清除临时设置。「这个项目恢复 Codex 写代码」沿用原有的取消 Claude 默认指令，clear 后本对话由 Codex 开发。
-- 当前任务 > 临时设置 > 项目默认 > Antigravity 自行处理。明确更换开发者时清除上一工具的模型和强度。对话、项目间不传递临时状态。
+- 当前任务 > 临时设置 > 项目默认 > Antigravity 自行处理。明确更换开发者时清除上一工具的模型、推理强度和服务层级。对话、项目间不传递临时状态。
 
-在项目根目录运行，只执行符合意图的操作。路径与 Codex 版共用，若指定独立子项目，在操作名之前加 `--root "绝对路径"`。未指定的模型和强度首次省略，后续仅更新明确更改的项，重置用 `default`。每次委派与返修传入生效的 `--model` 和 `--effort`，默认项省略。不可擅自降级。
+在项目根目录运行，只执行符合意图的操作。路径与 Codex 版共用，若指定独立子项目，在操作名之前加 `--root "绝对路径"`。未指定的模型、推理强度和服务层级首次省略，后续仅更新明确更改的项，重置用 `default`。每次 Codex 委派与返修传入生效的 `--model`、`--effort`、`--service-tier`，默认项省略。Claude Code 不传服务层级。不可擅自降级。
 
 ```sh
 manager="${CODEX_HOME:-$HOME/.codex}/skills/claude-implement/scripts/project.py"
 python3 -I "$manager" status
 python3 -I "$manager" set --worker codex
-python3 -I "$manager" set --worker codex --model gpt-6.3-astra --effort xhigh
+python3 -I "$manager" set --worker codex --model gpt-6.3-astra --effort ultra --service-tier fast
 python3 -I "$manager" set --worker claude --model claude-opus-5-6 --effort high
 python3 -I "$manager" clear
 ```
@@ -32,14 +32,18 @@ python3 -I "$manager" clear
 1. 确认项目根、允许修改的精确文件、现有差异和验收条件。检查适用的全局与目录开发规范、AGENTS.md、AGENTS.override.md、GEMINI.md、.agents/rules、.agent/rules、贡献指南和规则中引用的文件。按作用域筛选，不能让默认分工覆盖本次明确选择。若必要规则缺失、冲突或无法读取，先解决再委派。
 2. 给开发者传递自包含任务，列明适用的开发要求、允许范围、禁止项、接口和必跑检查。只传经授权的代码和规则，不传凭据、私密对话、内部系统提示或无关材料。对无权共享的内容使用脱敏后的独立工作区。选择直接编辑时说明授权文件范围，任务执行后对照原始状态检查全部差异。
 
-## Codex 模型与推理强度
+## Codex 模型、推理强度和服务层级
 
-「这次用codex gpt5.4 xhigh开发」解析为 `--model gpt-5.4 --effort xhigh`。「GPT 6.3 Astra」对应 `gpt-6.3-astra`。保留完整版本和系列名，不猜测缺失的后缀。用下方命令查询本机支持的组合。用户指定模型或强度时先检查，不能使用就告知用户并列出可用选项，不静默切换或保存失败的配置。单独指定强度时不强制换模型。示例不作为默认值。
+「用gpt-6.3 astra ultra fast来写」即使省略 Codex 也指派给 Codex。将 GPT-6.3 Astra 解析为模型、ultra 解析为推理强度、fast 解析为服务层级。完整参数为 `--model gpt-6.3-astra --effort ultra --service-tier fast`，不把 fast 拼进模型或强度。仅指定 ultra 时不要自动开启 fast。
+
+用户明确指定 fast 时，检查通过后直接按原要求执行，不重复询问是否改用默认层级。检查、直接编辑、只读提案及后续返修均沿用这三项参数。只在用户要求长期设置时写入项目默认。用户说「这次关闭 fast」时本次省略该参数。「这个项目以后关闭 fast」使用 `set --worker codex --service-tier default`，保留其余设置。不可用时报告具体原因，不丢弃 fast 重试。
+
+「这次用codex gpt5.4 xhigh开发」解析为 `--model gpt-5.4 --effort xhigh`。「GPT 6.3 Astra」对应 `gpt-6.3-astra`。保留完整版本和系列名，不猜测缺失的后缀。用下方命令查询本机支持的组合。用户指定模型、强度或服务层级时先检查，不能使用就告知用户并列出可用选项，不静默切换或保存失败的配置。单独指定强度时不强制换模型。示例不作为默认值。
 
 ```sh
 runner="$HOME/.gemini/config/skills/claude-implement/scripts/codex_task.py"
 python3 -I "$runner" models
-python3 -I "$runner" models --model gpt-6.3-astra --effort xhigh
+python3 -I "$runner" models --model gpt-6.3-astra --effort ultra --service-tier fast
 ```
 
 ## Codex 直接编辑（默认）
@@ -48,7 +52,7 @@ python3 -I "$runner" models --model gpt-6.3-astra --effort xhigh
 
 ```sh
 runner="$HOME/.gemini/config/skills/claude-implement/scripts/codex_task.py"
-python3 -I "$runner" edit --file src/main.py --file tests/test_main.py --model gpt-6.3-astra --effort xhigh <<'TASK'
+python3 -I "$runner" edit --file src/main.py --file tests/test_main.py --model gpt-6.3-astra --effort ultra --service-tier fast <<'TASK'
 任务、项目规范、允许路径、禁止事项、验收用例和验证命令
 TASK
 ```
@@ -57,7 +61,7 @@ TASK
 
 ## Codex 先审后写（可选）
 
-仅在用户或适用的项目规则要求先提案、审查后写入时使用。若用户只要方案或要求等其批准，不要自动应用。propose 同样传入生效的模型与强度。apply 仅应用已审查的内容。
+仅在用户或适用的项目规则要求先提案、审查后写入时使用。若用户只要方案或要求等其批准，不要自动应用。propose 同样传入生效的模型、强度和服务层级。apply 仅应用已审查的内容。
 
 ```sh
 runner="$HOME/.gemini/config/skills/claude-implement/scripts/codex_task.py"

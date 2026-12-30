@@ -122,17 +122,26 @@ checks 逐项涵盖 source 为 TASK 的任务约束和 rules 中每个原样路�
 
 
 def model_id(value):
-    name = re.sub(r"^gpt[ -]?(?=[0-9])", "gpt-", value.strip().lower())
+    name = re.sub(r"\s+", "-", value.strip().lower())
+    name = re.sub(r"^gpt(?=[0-9])", "gpt-", name)
     if not re.fullmatch(r"[a-z][a-z0-9]*(?:[-.][a-z0-9]+)*", name) or name.startswith("claude-"):
         raise argparse.ArgumentTypeError("请输入 Codex 模型 ID，例如 gpt-5.4。")
     return name
 
 
-def model_options(exe, model, effort):
+def supports_fast(item):
+    return "fast" in (item.get("additional_speed_tiers") or []) or any(
+        tier.get("id") in ("priority", "fast") or tier.get("name", "").lower() == "fast"
+        for tier in item.get("service_tiers") or []
+    )
+
+
+def model_options(exe, model, effort, service_tier=None):
     result = subprocess.run([exe, "debug", "models"], capture_output=True, text=True)
     require(not result.returncode, "无法获取 Codex CLI 模型目录。")
+    entries = [item for item in json.loads(result.stdout)["models"] if item.get("visibility") == "list"]
     catalog = {item["slug"]: [level["effort"] for level in item["supported_reasoning_levels"]]
-               for item in json.loads(result.stdout)["models"] if item.get("visibility") == "list"}
+               for item in entries}
     require(catalog, "没有可选的 Codex 模型。")
     if model:
         require(model in catalog, f"当前 Codex 模型列表没有 {model}。可选 " + ", ".join(catalog))
@@ -140,6 +149,10 @@ def model_options(exe, model, effort):
     if effort:
         catalog = {key: values for key, values in catalog.items() if effort in values}
         require(catalog, f"所选模型不支持 {effort}，未自动切换。")
+    if service_tier == "fast":
+        fast_models = {item["slug"] for item in entries if supports_fast(item)}
+        catalog = {key: values for key, values in catalog.items() if key in fast_models}
+        require(catalog, "模型目录未列出所选组合的 fast 支持，未改用默认服务层级。")
     return catalog
 
 
@@ -147,8 +160,8 @@ def run_codex(args, state):
     direct = args.action == "edit"
     task = input_brief()
     exe = cli()
-    if args.model or args.effort:
-        model_options(exe, args.model, args.effort)
+    if args.model or args.effort or args.service_tier:
+        model_options(exe, args.model, args.effort, args.service_tier)
     if direct:
         data = dict(task=task, targets=args.file, rules=state["rules"])
     else:
@@ -162,13 +175,16 @@ def run_codex(args, state):
                    "--no-subagents", "--web-search", "disabled", "--no-read-memories",
                    "--ignore-user-config", "--skip-git-repo-check", "--output-schema", str(schema),
                    "--output-last-message", str(output)]
-        for flag, value in (("--model", args.model), ("--effort", args.effort)):
+        for flag, value in (("--model", args.model), ("--effort", args.effort),
+                            ("--service-tier", args.service_tier)):
             if value:
                 command.extend([flag, value])
+        if args.service_tier:
+            print(f"requested service tier: {args.service_tier}", flush=True)
         prompt = (EDIT_PROMPT if direct else PROMPT) + json.dumps(data, ensure_ascii=False)
         run = subprocess.run(command + ["-"], input=prompt, text=True, capture_output=True)
         for line in run.stderr.splitlines()[:20]:
-            if line.startswith(("model:", "reasoning effort:", "sandbox:")):
+            if line.startswith(("model:", "reasoning effort:", "service tier:", "sandbox:")):
                 print(line)
         failure = "Codex 执行失败，请核对已写入的改动。" if direct else "Codex 执行失败，未应用修改。"
         require(not run.returncode and output.is_file(), failure + "\n" + "\n".join(line for line in run.stderr.splitlines() if line.startswith(("ERROR:", "error:", "warning:")))[-1200:])
@@ -238,12 +254,14 @@ def main():
         if action != "apply":
             cmd.add_argument("--model", type=model_id)
             cmd.add_argument("--effort", type=str.lower, help="推理强度，按当前模型目录校验")
+            cmd.add_argument("--service-tier", type=str.lower, choices=("fast",),
+                             help="请求 Fast 服务层级。省略时使用 CLI 默认值")
         else:
             cmd.add_argument("--reviewed", required=True)
     args = parser.parse_args()
     if args.action == "models":
-        for name, levels in model_options(cli(), args.model, args.effort).items():
-            print(name, " ".join(levels))
+        for name, levels in model_options(cli(), args.model, args.effort, args.service_tier).items():
+            print(name, " ".join(levels) + (" service-tier=fast" if args.service_tier else ""))
         return
     if args.action == "check":
         print(cli(), "ChatGPT 登录正常。")

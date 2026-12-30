@@ -61,6 +61,7 @@ python3 -I "$agy_dir/claude-implement/scripts/codex_task.py" models
 | --- | --- |
 | 临时指定 Claude | 这次代码用 Claude Opus 5.6 high 写 |
 | 在 Antigravity 中指定 Codex | 这次用 Codex gpt-6.3-astra xhigh 开发 |
+| 在 Antigravity 中请求 Fast | 用gpt-6.3 astra ultra fast来写 |
 | 只委派一个模块 | 只让 Claude 实现 CSV 导出模块 |
 | 持久设置 | 这个项目以后都用 Claude 开发 |
 | 在 Antigravity 中先审后写 | 用 Codex 先出方案和补丁，等我批准后再改 |
@@ -68,6 +69,18 @@ python3 -I "$agy_dir/claude-implement/scripts/codex_task.py" models
 | 取消持久设置 | 取消项目默认分工 |
 
 示例中的模型和推理强度取决于本机 CLI 版本和账号可用范围。明确指定的组合不可用时，Skill 会报告原因，避免静默切换模型。返修沿用本次分工和参数。
+
+### 指定 Fast 服务层级
+
+在 Antigravity 中说「用gpt-6.3 astra ultra fast来写」，Skill 会向 Codex 传入 `--model gpt-6.3-astra --effort ultra --service-tier fast`。其中 `ultra` 控制推理强度，`fast` 单独请求快速服务。Fast 可能消耗更多用量。未选择 Fast 时，脚本默认不传服务层级。
+
+直接编辑、只读提案和返修均支持 Fast。运行以下命令可以检查当前模型目录是否支持这组参数，无需发起开发任务。
+
+```sh
+python3 -I "$HOME/.gemini/config/skills/claude-implement/scripts/codex_task.py" models --model gpt-6.3-astra --effort ultra --service-tier fast
+```
+
+如需持久设置，可以说「这个项目以后都用 Codex GPT-6.3 Astra ultra fast 开发」。说「这个项目以后关闭 fast」可保留模型和强度，只恢复默认服务层级。
 
 ### 临时设置与项目默认
 

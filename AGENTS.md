@@ -12,6 +12,6 @@
 ## Antigravity 与 Codex
 
 - 在 Antigravity 中使用 `/claude-implement`。用户说「用 Codex 开发」时，由 Antigravity 统筹，Codex 默认直接编辑工作区，Antigravity 审查实际改动并独立验证。仅在用户或项目规则要求先审后写时使用只读提案。选择 Claude 时仍由 Antigravity 统筹。
-- 「这次用 Codex GPT6.3 Astra xhigh 开发」按指定模型和推理强度执行，每次返修沿用相同参数。指定组合不可用时说明原因，不自动换模型。
+- 「用gpt-6.3 astra ultra fast来写」委派 Codex，使用 `--model gpt-6.3-astra --effort ultra --service-tier fast`，每次返修沿用相同参数。指定组合不可用时说明原因，不自动换模型。
 - 「这个项目以后都用 Codex 开发」使用共享管理器设置 `--worker codex`。在原生 Codex 对话中由 Codex 直接开发，不嵌套调用。
 - Codex 开发前必须检查适用的项目及目录规范，保护用户已有改动，按规则完成验证。无法满足时说明阻塞，不跳过检查或擅自换人。

@@ -19,7 +19,7 @@ description: "Codex 统筹、Claude Code 写代码，支持临时委派和项目
 
 项目托管段兼容 Antigravity。旧 v1 段视为 Claude。用户明确要求 Codex 开发或生效的默认开发者是 Codex 时，由当前 Codex 直接开发，不调用 Claude 或嵌套 Codex。先确认任务边界和已有改动，读取适用的项目规则、目录规则、开发指南及用户明确指定的规范。遵守 AGENTS.override.md 优先级和规则作用范围，逐项核对差异并运行必需检查。无法满足时说明阻塞，不擅自改动规则或声称通过。原生 Codex 的模型由当前会话决定，托管模型参数只用于外部 CLI 委派。
 
-「这个项目以后都用 Codex 开发」执行 `set --worker codex`。若用户给出「GPT6.3 Astra xhigh」，为 Antigravity 的 Codex 调用附加 `--model gpt-6.3-astra --effort xhigh`。不要给未指定版本的请求补上示例值。切换为 Claude 要显式传 `--worker claude`。更换工具时清除上一工具的模型和强度。用户说「这个项目恢复 Codex 写代码」仍执行 `clear` 恢复原生默认。以下 Claude 委派流程仅适用于 Claude 作为开发者时。
+「这个项目以后都用 Codex 开发」执行 `set --worker codex`。若用户给出「GPT6.3 Astra xhigh」，为 Antigravity 的 Codex 调用附加 `--model gpt-6.3-astra --effort xhigh`。「用gpt-6.3 astra ultra fast来写」在 Antigravity 中对应 Codex 参数 `--model gpt-6.3-astra --effort ultra --service-tier fast`。持久设置时把三项传给 `set --worker codex`。用 `--service-tier default` 单独取消项目 Fast 设置。不要给未指定版本的请求补上示例值。切换为 Claude 要显式传 `--worker claude`。更换工具时清除上一工具的模型、强度和服务层级。用户说「这个项目恢复 Codex 写代码」仍执行 `clear` 恢复原生默认。以下 Claude 委派流程仅适用于 Claude 作为开发者时。
 
 ## 项目规则管理
 
