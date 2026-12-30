@@ -1,0 +1,4 @@
+interface:
+  display_name: "Claude 写代码"
+  short_description: "由 Codex 规划、审查和验收，交给本机 Claude Code 编写项目代码与测试"
+  default_prompt: "使用 $claude-implement，这次项目代码使用 Claude 来写，Codex 负责统筹和验收。"
